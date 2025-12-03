@@ -1,6 +1,8 @@
-import { useState} from "react";
+import { useState, useEffect} from "react";
 import { useNavigate } from "react-router-dom";
-import {login} from "../services/auth.service.js";
+import { login } from "../services/auth.service.js";
+import {isAuthenticated} from "../services/auth.service.js";
+import {ROUTES} from "../configs/routes.js";
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -8,20 +10,25 @@ export default function LoginPage() {
     const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
 
+    const redirectToDashboard = () => {
+        navigate(ROUTES.ADMIN.DASHBOARD, { replace: true });
+    };
+
+    useEffect(() => {
+        if (isAuthenticated()) {
+            redirectToDashboard();
+        }
+    }, []);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
 
         try {
-            const {token, refreshToken, userId} = await login(email, password);
-
-            localStorage.setItem("token", token);
-            localStorage.setItem("refreshToken", refreshToken);
-            localStorage.setItem("userId", userId);
-
-            navigate("/dashboard");
+            await login(email, password);
+            redirectToDashboard();
         } catch (error) {
-            alert("Login failed: " + error.message);
+            alert("Đăng nhập thất bại : " + error.message);
         } finally {
             setLoading(false);
         }
